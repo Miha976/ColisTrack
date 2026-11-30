@@ -11,6 +11,8 @@ import { NotificationService } from '@/services/notification/NotificationService
 import { BackgroundLocationTracker } from '@/services/location/BackgroundLocationTracker';
 import { ForegroundLocationTracker } from '@/services/location/ForegroundLocationTracker';
 import { ProximityMonitor } from '@/services/proximity/ProximityMonitor';
+import { PlaceMemory } from '@/services/storage/PlaceMemory';
+import { CurrentPositionService } from '@/services/location/CurrentPositionService';
 import { ParcelStore } from '@/stores/ParcelStore';
 import { SettingsStore } from '@/stores/SettingsStore';
 
@@ -32,6 +34,8 @@ export function createContainer() {
     ocr: ocrEngines[0],
     ocrEngines,
     images: new ImageSourceService(),
+    places: new PlaceMemory(storage),
+    currentPosition: new CurrentPositionService(),
     navigation: new WazeNavigationService(),
     proximity: new ProximityMonitor(tracker, notifications, parcelStore, settingsStore),
   };

@@ -87,6 +87,14 @@ export function AddParcelPage() {
           </div>
 
           <div>
+            <label className="label" htmlFor="b">Bâtiment / entrée (facultatif)</label>
+            <input id="b" className="input" value={vm.complement} onChange={(e) => vm.setComplement(e.target.value)} placeholder="Ex : Bât. C, entrée 1" />
+            {vm.knownPlace && (
+              <p className="mt-2 font-bold text-mint-600">📍 Position déjà enregistrée pour ce bâtiment : elle sera utilisée.</p>
+            )}
+          </div>
+
+          <div>
             <label className="label" htmlFor="r">Destinataire (facultatif)</label>
             <input id="r" className="input" value={vm.recipient} onChange={(e) => vm.setRecipient(e.target.value)} placeholder="Nom" />
           </div>

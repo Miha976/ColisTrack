@@ -4,6 +4,7 @@ import { Check, Navigation, RotateCcw, Trash2 } from 'lucide-react';
 import { formatDistance } from '@/core/geo';
 import { useParcelDetailViewModel } from '@/viewmodels/useParcelDetailViewModel';
 import { PageHeader } from '../components/PageHeader';
+import { PinHereCard } from '../components/PinHereCard';
 
 export function ParcelDetailPage() {
   const { id = '' } = useParams();
@@ -44,6 +45,16 @@ export function ParcelDetailPage() {
         {parcel.recipient && <p className="text-lg font-bold">👤 {parcel.recipient}</p>}
         {parcel.note && <p className="rounded-2xl bg-sun-100 p-3 font-bold text-amber-800">📝 {parcel.note}</p>}
       </section>
+
+      {!done && (
+        <PinHereCard
+          complement={parcel.complement}
+          learned={parcel.positionLearned}
+          pin={vm.pin}
+          onPin={vm.pinHere}
+          onComplement={vm.setComplement}
+        />
+      )}
 
       <div className="flex flex-col gap-3">
         <button className="btn btn--sky btn--xl btn--block" onClick={vm.navigate}>

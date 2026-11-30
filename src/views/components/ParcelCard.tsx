@@ -30,6 +30,7 @@ export function ParcelCard({ parcel, distance, highlight, onDeliver, onUndo, onN
           <p className="truncate text-base font-semibold text-brand-900/60">
             {parcel.address.postcode} {parcel.address.city}
           </p>
+          {parcel.complement && <p className="truncate text-base font-extrabold text-coral-600">🏢 {parcel.complement}</p>}
           {parcel.recipient && <p className="truncate text-sm font-bold text-brand-700">👤 {parcel.recipient}</p>}
           {distance != null && !done && <span className="chip mt-2">📍 {formatDistance(distance)}</span>}
         </div>

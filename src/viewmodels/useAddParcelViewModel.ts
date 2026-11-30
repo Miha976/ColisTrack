@@ -9,7 +9,7 @@ import type { Address } from '@/models/Address';
 export type AddStep = 'start' | 'reading' | 'address' | 'details';
 
 export function useAddParcelViewModel() {
-  const { images, ocr, geocoding, parcelStore } = useServices();
+  const { images, ocr, geocoding, parcelStore, places } = useServices();
   const [step, setStep] = useState<AddStep>('start');
   const [photo, setPhoto] = useState<string>();
   const [query, setQuery] = useState('');
@@ -17,6 +17,7 @@ export function useAddParcelViewModel() {
   const [searching, setSearching] = useState(false);
   const [address, setAddress] = useState<Address | null>(null);
   const [recipient, setRecipient] = useState('');
+  const [complement, setComplement] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const requestId = useRef(0);
@@ -72,8 +73,12 @@ export function useAddParcelViewModel() {
 
   const save = (): string | null => {
     if (!address) return null;
+    // Position déjà relevée sur le terrain pour ce bâtiment : elle prime sur le géocodage
+    const learned = places.find(address.label, complement);
     return parcelStore.add({
-      address,
+      address: learned ? { ...address, lat: learned.lat, lng: learned.lng } : address,
+      positionLearned: !!learned,
+      complement: complement.trim() || undefined,
       photo,
       recipient: recipient.trim() || undefined,
       note: note.trim() || undefined,
@@ -84,7 +89,8 @@ export function useAddParcelViewModel() {
 
   return {
     step, photo, query, setQuery, suggestions, searching, address,
-    recipient, setRecipient, note, setNote, error,
+    recipient, setRecipient, complement, setComplement, note, setNote, error,
+    knownPlace: !!address && !!places.find(address.label, complement),
     scan: () => read(() => images.scan()),
     pickFromGallery: () => read(() => images.pickFromGallery()),
     typeManually, chooseAddress, save, back,

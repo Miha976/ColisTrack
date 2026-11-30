@@ -15,6 +15,9 @@ React 19 + TypeScript + Vite + Capacitor 8 (Android). Tailwind CSS 3 compilé vi
   2. *Arrivée* à **50 m**, son de cloche répété, plus insistant.
   Toutes deux fonctionnent quand Waze est au premier plan (service GPS d'arrière-plan), avec actions « Waze » et « Livré »
   dans la notification, et se réarment si l'on s'éloigne à plus de 3 × le rayon sans livrer. Bouton « Tester les alertes » dans Réglages.
+- **Bâtiment / entrée** par colis et bouton **« Je suis devant »** : la position GPS réelle du point de livraison
+  (précision ≤ 30 m) est appliquée aux colis du même bâtiment et mémorisée sur le téléphone pour les tournées suivantes
+  (le géocodage IGN s'arrête au numéro de rue). Clé : adresse + bâtiment/entrée normalisés (« Bât. C » = « BATIMENT C »).
 - **Navigation Waze** en un geste, **marquer comme livré** / annuler, liste triée par distance.
 
 Sons : [Ion.Sound](https://github.com/IonDen/ion.sound) (licence MIT) — `door_bell` (approche) et `bell_ring` ×3 (arrivée),

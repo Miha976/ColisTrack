@@ -70,8 +70,10 @@ export class NotificationService {
           sound: channel.sound, // Android < 8
           actionTypeId: ACTION_TYPE,
           title: level === 'arrival' ? '🛑 VOUS Y ÊTES : gros colis à livrer ICI' : '🚚 Gros colis à livrer bientôt',
-          body: `${parcel.address.label} — à ${formatDistance(distance)}`,
-          largeBody: [parcel.address.label, parcel.recipient, parcel.note].filter(Boolean).join('\n'),
+          body: [parcel.complement, `${parcel.address.label} — à ${formatDistance(distance)}`].filter(Boolean).join(' · '),
+          largeBody: [parcel.complement && `🏢 ${parcel.complement}`, parcel.address.label, parcel.recipient, parcel.note]
+            .filter(Boolean)
+            .join('\n'),
           extra: { parcelId: parcel.id },
         },
       ],

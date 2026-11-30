@@ -7,6 +7,10 @@ export interface Parcel {
   id: string;
   address: Address;
   recipient?: string;
+  /** Bâtiment / entrée / résidence : distingue les points de livraison d'une même adresse */
+  complement?: string;
+  /** La position vient du terrain (« Je suis devant ») et non du géocodage */
+  positionLearned?: boolean;
   note?: string;
   /** Miniature JPEG (data URL) pour reconnaître le colis */
   photo?: string;
@@ -19,4 +23,4 @@ export interface Parcel {
   arrivedNotifiedAt?: number;
 }
 
-export type NewParcel = Pick<Parcel, 'address' | 'recipient' | 'note' | 'photo'>;
+export type NewParcel = Pick<Parcel, 'address' | 'recipient' | 'complement' | 'positionLearned' | 'note' | 'photo'>;

@@ -4,11 +4,11 @@ import { useServices } from '@/di/ServicesContext';
 
 /** Chargement initial + routage des actions de notification (Ouvrir / Livré / Waze). */
 export function useAppBootstrap() {
-  const { parcelStore, settingsStore, notifications, navigation } = useServices();
+  const { parcelStore, settingsStore, places, notifications, navigation } = useServices();
   const navigate = useNavigate();
 
   useEffect(() => {
-    void Promise.all([parcelStore.load(), settingsStore.load()]);
+    void Promise.all([parcelStore.load(), settingsStore.load(), places.load()]);
     void notifications.init(({ type, parcelId }) => {
       const parcel = parcelStore.byId(parcelId);
       if (!parcel) return;

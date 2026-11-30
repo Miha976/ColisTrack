@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader';
 export function SettingsPage() {
   const vm = useSettingsViewModel();
   const [confirm, setConfirm] = useState(false);
+  const [confirmPlaces, setConfirmPlaces] = useState(false);
 
   return (
     <div className="page">
@@ -37,6 +38,27 @@ export function SettingsPage() {
         <button className="btn btn--mint btn--block" onClick={vm.testAlerts}>
           <BellRing size={24} /> Tester les alertes
         </button>
+      </section>
+
+      <section className="card flex flex-col gap-3">
+        <p className="text-lg font-extrabold">Positions enregistrées</p>
+        <p className="font-semibold text-brand-900/60">
+          {vm.learnedCount
+            ? `${vm.learnedCount} point(s) de livraison relevé(s) sur place, réutilisé(s) à chaque tournée.`
+            : 'Aucune. Sur le détail d’un colis, touchez « Je suis devant » pour en enregistrer.'}
+        </p>
+        {vm.learnedCount > 0 && (
+          <button
+            className="btn btn--danger btn--block"
+            onClick={() => {
+              if (!confirmPlaces) return setConfirmPlaces(true);
+              vm.clearLearned();
+              setConfirmPlaces(false);
+            }}
+          >
+            {confirmPlaces ? 'Toucher encore pour tout oublier' : 'Oublier toutes les positions'}
+          </button>
+        )}
       </section>
 
       <section className="card flex flex-col gap-3">
