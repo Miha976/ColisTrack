@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useServices } from '@/di/ServicesContext';
-import { extractAddressQuery } from '@/core/addressExtractor';
+import { findAddress } from '@/core/addressFinder';
+import type { CapturedImage } from '@/models/Ocr';
 import { makeThumbnail } from '@/core/image';
 import type { Address } from '@/models/Address';
 
@@ -8,7 +9,7 @@ import type { Address } from '@/models/Address';
 export type AddStep = 'start' | 'reading' | 'address' | 'details';
 
 export function useAddParcelViewModel() {
-  const { camera, ocr, geocoding, parcelStore } = useServices();
+  const { images, ocr, geocoding, parcelStore } = useServices();
   const [step, setStep] = useState<AddStep>('start');
   const [photo, setPhoto] = useState<string>();
   const [query, setQuery] = useState('');
@@ -42,14 +43,14 @@ export function useAddParcelViewModel() {
     return () => clearTimeout(timer);
   }, [query, step, geocoding]);
 
-  async function scan(from: 'camera' | 'gallery') {
+  async function read(acquire: () => Promise<CapturedImage | null>) {
     setError(null);
-    const dataUrl = from === 'camera' ? await camera.takePhoto() : await camera.pickFromGallery();
-    if (!dataUrl) return;
+    const image = await acquire();
+    if (!image) return;
     setStep('reading');
     try {
-      const [thumb, text] = await Promise.all([makeThumbnail(dataUrl), ocr.recognize(dataUrl)]);
-      const found = extractAddressQuery(text);
+      const [thumb, result] = await Promise.all([makeThumbnail(image.src), ocr.recognize(image)]);
+      const found = findAddress(result);
       setPhoto(thumb);
       setQuery(found ?? '');
       setError(found ? null : 'Adresse non lue. Tapez-la ci-dessous.');
@@ -84,8 +85,8 @@ export function useAddParcelViewModel() {
   return {
     step, photo, query, setQuery, suggestions, searching, address,
     recipient, setRecipient, note, setNote, error,
-    takePhoto: () => scan('camera'),
-    pickFromGallery: () => scan('gallery'),
+    scan: () => read(() => images.scan()),
+    pickFromGallery: () => read(() => images.pickFromGallery()),
     typeManually, chooseAddress, save, back,
   };
 }

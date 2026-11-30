@@ -4,8 +4,12 @@ React 19 + TypeScript + Vite + Capacitor 8 (Android). Tailwind CSS 3 compilé vi
 
 ## Fonctionnalités
 - **Uniquement les gros colis** : le facteur n'enregistre que ceux qu'il risque d'oublier, sans préciser de taille.
-- **Ajout** par photo de l'étiquette, **image de la galerie**, ou saisie manuelle avec autocomplétion
-  (photo → OCR Tesseract → extraction de l'adresse → validation via l'API Géoplateforme IGN).
+- **Ajout** par scan de l'étiquette, **image de la galerie**, ou saisie manuelle avec autocomplétion :
+  scanner de documents ML Kit (détection des bords, redressement de la perspective) → OCR ML Kit v2 sur l'appareil,
+  hors ligne → choix du bloc adresse par sa position → validation via l'API Géoplateforme IGN.
+  Tesseract reste le moteur du navigateur et du script Node.
+- **Mesure de la lecture** (Réglages → « Outils de test ») : lot de photos de la galerie, moteur ML Kit ou Tesseract,
+  jugement ✓/✗ de chaque adresse, taux de réussite et rapport à copier.
 - **Deux alertes sonores** :
   1. *Approche* (rayon réglable 100–800 m), son de sonnette ;
   2. *Arrivée* à **50 m**, son de cloche répété, plus insistant.
@@ -44,13 +48,14 @@ src/
 | Observer | `core/Observable.ts` + `useSyncExternalStore` |
 | Repository | `services/storage/ParcelRepository.ts` |
 | Adapter | `services/geocoding/IgnGeocodingAdapter.ts` (GeoJSON IGN → `Address`) |
-| Strategy | `services/ocr/*` (Tesseract remplaçable par ML Kit), `services/location/*` (arrière-plan natif / navigateur) |
+| Strategy | `services/ocr/*` (ML Kit / Tesseract), `services/location/*` (arrière-plan natif / navigateur) |
 | Facade | `services/proximity/ProximityMonitor.ts` (GPS + colis + réglages + notifications) |
 | Injection de dépendances / Singleton | `di/container.ts`, `di/ServicesContext.tsx` |
 | Machine à états | étapes de `useAddParcelViewModel` |
 
 ## Points d'attention
-- L'OCR et le géocodage ont besoin d'Internet (données de langue Tesseract téléchargées au 1er scan, puis en cache).
+- Le géocodage a besoin d'Internet ; l'OCR ML Kit fonctionne hors ligne. Le scanner de documents est livré par Google Play services (téléchargé au 1er usage ; en attendant, repli sur l'appareil photo).
+- Le plugin ML Kit embarque les modèles de 5 écritures (latin, chinois, japonais, coréen, devanagari), ce qui alourdit l'APK.
 - Android 10+ : pour les alertes en arrière-plan, accepter la localisation « Toujours » / « Pendant l'utilisation » et les notifications.
 - Certains constructeurs (Xiaomi, Huawei, Samsung) coupent les services d'arrière-plan : désactiver l'optimisation de batterie pour ColiTrack.
 - Le son d'un canal de notification Android est figé à sa création : pour changer un son, créer un canal avec un nouvel id (`approach_v3`…).

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BellRing, Trash2 } from 'lucide-react';
 import { RADIUS_OPTIONS, useSettingsViewModel } from '@/viewmodels/useSettingsViewModel';
 import { PageHeader } from '../components/PageHeader';
@@ -57,6 +58,10 @@ export function SettingsPage() {
               : `Effacer les ${vm.deliveredCount} colis livrés`}
         </button>
       </section>
+
+      <Link to="/mesure" className="self-center py-2 text-sm font-bold text-brand-900/40 underline">
+        Outils de test : mesurer la lecture d’adresse
+      </Link>
     </div>
   );
 }

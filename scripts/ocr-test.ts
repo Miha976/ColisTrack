@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TesseractOcrStrategy } from '../src/services/ocr/TesseractOcrStrategy';
-import { extractAddressQuery } from '../src/core/addressExtractor';
+import { findAddress } from '../src/core/addressFinder';
 
 const MIME: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.bmp': 'image/bmp' };
 const DEFAULT_DIR = join(dirname(fileURLToPath(import.meta.url)), 'photos');
@@ -43,10 +43,10 @@ for (const file of files) {
   try {
     const dataUrl = `data:${mime};base64,${readFileSync(file).toString('base64')}`;
     const start = Date.now();
-    const text = await ocr.recognize(dataUrl);
+    const { text, blocks } = await ocr.recognize({ src: dataUrl });
     console.log(`\n===== ${file} (${Date.now() - start} ms) =====`);
     console.log(text);
-    console.log('--> Adresse extraite :', extractAddressQuery(text));
+    console.log('--> Adresse extraite :', findAddress({ text, blocks }));
   } catch (e) {
     console.error(`\n[erreur] ${file} : ${(e as Error).message}`);
   }

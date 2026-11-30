@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Camera, ImagePlus, Keyboard, Loader2, MapPin, Save } from 'lucide-react';
+import { ImagePlus, ScanText, Keyboard, Loader2, MapPin, Save } from 'lucide-react';
 import { useAddParcelViewModel } from '@/viewmodels/useAddParcelViewModel';
 import { PageHeader } from '../components/PageHeader';
 
@@ -19,9 +19,9 @@ export function AddParcelPage() {
 
       {vm.step === 'start' && (
         <div className="flex flex-col gap-4">
-          <button className="btn btn--coral btn--xl btn--block h-44 flex-col" onClick={vm.takePhoto}>
-            <Camera size={60} strokeWidth={2} />
-            Photographier l’étiquette
+          <button className="btn btn--coral btn--xl btn--block h-44 flex-col" onClick={vm.scan}>
+            <ScanText size={60} strokeWidth={2} />
+            Scanner l’étiquette
           </button>
           <button className="btn btn--primary btn--block" onClick={vm.pickFromGallery}>
             <ImagePlus size={26} /> Choisir dans la galerie
@@ -30,7 +30,7 @@ export function AddParcelPage() {
             <Keyboard size={24} /> Taper l’adresse
           </button>
           <p className="text-center text-base font-semibold text-brand-900/60">
-            Cadrez bien l’adresse du destinataire, en pleine lumière.
+            Le cadre se place tout seul sur l’étiquette : il suffit de viser.
           </p>
         </div>
       )}

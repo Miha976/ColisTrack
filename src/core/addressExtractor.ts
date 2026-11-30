@@ -37,12 +37,18 @@ const looksLikeStreet = (l: string) =>
 
 const isStreet = (l: string) => STREET_HINT.test(l) || STREET_NUMBER.test(l);
 
+export interface AddressCandidate {
+  query: string;
+  /** Plausibilité : plus c'est haut, plus le texte ressemble à un bloc adresse complet */
+  score: number;
+}
+
 /**
- * Extrait la meilleure requête d'adresse à partir d'un texte OCR brut (heuristique française).
+ * Analyse un texte OCR brut (heuristique française) et renvoie la requête d'adresse la plus plausible avec son score.
  * Toutes les lignes "CP Ville" candidates sont notées ; la plus plausible gagne (à égalité, la plus basse,
  * le destinataire étant en général sous l'expéditeur).
  */
-export function extractAddressQuery(raw: string): string | null {
+export function analyzeAddress(raw: string): AddressCandidate | null {
   const lines = raw.split(/\r?\n/).map(clean).filter((l) => l.length > 2);
 
   let best: { score: number; index: number; cpCity: string } | null = null;
@@ -62,16 +68,22 @@ export function extractAddressQuery(raw: string): string | null {
 
   if (!best) {
     const street = lines.find((l) => STREET_HINT.test(l));
-    return street ? cleanStreet(street) : null;
+    return street ? { query: cleanStreet(street), score: 1 } : null;
   }
-  const { index, cpCity } = best as { index: number; cpCity: string };
+  const { index, cpCity, score } = best as { index: number; cpCity: string; score: number };
 
   // Lignes au-dessus du CP, de la plus proche à la plus lointaine, sans remonter au-delà du nom du destinataire
   const above: string[] = [];
   for (let i = index - 1; i >= Math.max(0, index - 3) && !PERSON_LINE.test(lines[i]); i--) above.push(lines[i]);
 
-  const street =
-    above.find((l) => isStreet(l) && !COMPLEMENT_LINE.test(l)) ?? // type de voie ou numéro reconnu
-    above.find(looksLikeStreet); // repli : voie mal lue ("11E CLAIR MATIN")
-  return street ? `${cleanStreet(street)} ${cpCity}` : cpCity;
+  const strong = above.find((l) => isStreet(l) && !COMPLEMENT_LINE.test(l)); // type de voie ou numéro reconnu
+  const weak = strong ? undefined : above.find(looksLikeStreet); // repli : voie mal lue ("11E CLAIR MATIN")
+  const street = strong ?? weak;
+  return {
+    query: street ? `${cleanStreet(street)} ${cpCity}` : cpCity,
+    score: score + (strong ? 3 : weak ? 1 : 0),
+  };
 }
+
+/** Requête d'adresse la plus plausible, ou null. */
+export const extractAddressQuery = (raw: string): string | null => analyzeAddress(raw)?.query ?? null;

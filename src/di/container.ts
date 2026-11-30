@@ -4,7 +4,8 @@ import { LocalParcelRepository } from '@/services/storage/ParcelRepository';
 import { SettingsRepository } from '@/services/storage/SettingsRepository';
 import { IgnGeocodingAdapter } from '@/services/geocoding/IgnGeocodingAdapter';
 import { TesseractOcrStrategy } from '@/services/ocr/TesseractOcrStrategy';
-import { CameraService } from '@/services/camera/CameraService';
+import { MlKitOcrStrategy } from '@/services/ocr/MlKitOcrStrategy';
+import { ImageSourceService } from '@/services/camera/ImageSourceService';
 import { WazeNavigationService } from '@/services/navigation/NavigationService';
 import { NotificationService } from '@/services/notification/NotificationService';
 import { BackgroundLocationTracker } from '@/services/location/BackgroundLocationTracker';
@@ -20,14 +21,17 @@ export function createContainer() {
   const settingsStore = new SettingsStore(new SettingsRepository(storage));
   const notifications = new NotificationService();
   const tracker = Capacitor.isNativePlatform() ? new BackgroundLocationTracker() : new ForegroundLocationTracker();
+  // Moteurs OCR disponibles : ML Kit sur téléphone, Tesseract partout (navigateur, comparaison)
+  const ocrEngines = [new MlKitOcrStrategy(), new TesseractOcrStrategy()].filter((e) => e.available);
 
   return {
     parcelStore,
     settingsStore,
     notifications,
     geocoding: new IgnGeocodingAdapter(),
-    ocr: new TesseractOcrStrategy(),
-    camera: new CameraService(),
+    ocr: ocrEngines[0],
+    ocrEngines,
+    images: new ImageSourceService(),
     navigation: new WazeNavigationService(),
     proximity: new ProximityMonitor(tracker, notifications, parcelStore, settingsStore),
   };
