@@ -2,9 +2,11 @@ import { Capacitor } from '@capacitor/core';
 import { Camera, MediaTypeSelection, type MediaResult } from '@capacitor/camera';
 import { DocumentScanner } from '@capacitor-mlkit/document-scanner';
 import type { CapturedImage } from '@/models/Ocr';
+import { toNativeUri } from '@/core/fileUri';
 
+// Camera 8 renvoie dans `uri` un chemin brut sans schéma : ML Kit ne peut pas l'ouvrir tel quel
 const toCaptured = (m: MediaResult): CapturedImage | null =>
-  m.webPath ? { src: m.webPath, nativePath: m.uri } : null;
+  m.webPath ? { src: m.webPath, nativePath: toNativeUri(m.uri) } : null;
 
 /**
  * Acquisition d'image. Sur Android, le scanner de documents ML Kit détecte les bords de l'étiquette
@@ -22,7 +24,7 @@ export class ImageSourceService {
         scannerMode: 'FULL',
       });
       const uri = scannedImages?.[0];
-      return uri ? { src: Capacitor.convertFileSrc(uri), nativePath: uri } : null;
+      return uri ? { src: Capacitor.convertFileSrc(uri), nativePath: toNativeUri(uri) } : null;
     } catch {
       return null; // annulation
     }

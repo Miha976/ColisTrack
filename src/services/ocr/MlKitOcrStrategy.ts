@@ -10,7 +10,9 @@ export class MlKitOcrStrategy implements OcrStrategy {
 
   async recognize({ nativePath }: CapturedImage): Promise<OcrResult> {
     if (!nativePath) throw new Error('ML Kit a besoin du fichier image sur l’appareil');
-    const { text, blocks } = await TextRecognition.processImage({ path: nativePath, script: Script.Latin });
+    const { text, blocks } = await TextRecognition.processImage({ path: nativePath, script: Script.Latin }).catch((e: Error) => {
+      throw new Error(`${e.message} (${nativePath})`); // le chemin aide à diagnostiquer
+    });
     return {
       text,
       blocks: blocks.map((b) => ({ text: b.text, box: b.boundingBox })),
